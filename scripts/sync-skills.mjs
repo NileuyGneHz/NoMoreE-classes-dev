@@ -15,7 +15,7 @@ const DEFAULT_SRC = resolve(PKG, '..', '..', 'skills')
 const DEST = join(PKG, 'skills')
 
 /** 只同步这些技能（其余技能依赖未随包提供的 library/，不发布）。 */
-const SKILLS = ['webclass-zhs-answer']
+const SKILLS = ['webclass-zhs-answer', 'yuketang-video']
 
 function walk(dir, base = dir) {
   const out = []

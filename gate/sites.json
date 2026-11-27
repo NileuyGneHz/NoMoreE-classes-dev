@@ -22,6 +22,19 @@
         "zhs_outline_set",
         "zhs_extension_path"
       ]
+    },
+    {
+      "id": "yuketang",
+      "skill": "yuketang-video",
+      "match": {
+        "hosts": ["*.yuketang.cn"],
+        "pathPrefixes": ["/ai-workspace/", "/v2/web/", "/pro/"]
+      },
+      "tools": [
+        "site_gate",
+        "zhs_status",
+        "zhs_extension_path"
+      ]
     }
   ],
   "unknown": { "action": "ask_user" }

@@ -28,7 +28,14 @@ function walk(dir, base = dir) {
 }
 
 function sha256(file) {
-  return createHash('sha256').update(readFileSync(file)).digest('hex')
+  // 行尾归一化：git 在 Windows 上可能把工作区副本转成 CRLF，
+  // 内容本身没变就不该报 drift。
+  const raw = readFileSync(file)
+  const text = raw.toString('utf8')
+  if (text.includes('\r\n')) {
+    return createHash('sha256').update(text.replace(/\r\n/g, '\n'), 'utf8').digest('hex')
+  }
+  return createHash('sha256').update(raw).digest('hex')
 }
 
 function manifest(root) {

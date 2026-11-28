@@ -1,4 +1,4 @@
-# dsh-webclass-zhs
+# dsh-NoMOREe-classes
 
 ![cover](docs/images/cover.jpg)
 

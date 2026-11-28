@@ -1,7 +1,7 @@
 NOTICE — 第三方许可证与来源声明
 =====================================
 
-本包（dsh-webclass-zhs）以 MIT 分发，见 LICENSE。以下组件随包再分发：
+本包（dsh-timesaver / TimeSaver）以 MIT 分发，见 LICENSE。以下组件随包再分发：
 
 1) @yuxianglin/dsh-bridge-browser 0.0.7
    来源：https://github.com/Lum1104/dsh-browser（packages/browser/bridge-browser）

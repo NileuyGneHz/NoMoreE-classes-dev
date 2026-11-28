@@ -143,6 +143,59 @@ https://www.yuketang.cn/ai-workspace/lms-graph/<classroom_id>/video/<video_id>?i
 - 实测本次播放 8 分钟视频全程**未触发**弹题（可能按课程/教师配置开关）。
 - 一旦触发：**停手、把 `quizText` 原文交用户**，不要尝试作答（答案对错不由代理裁决）。
 
+## 6a. 静音（必须锁，否则会被重置）
+
+播放器每次重渲染都会把 `muted` 改回 `false`、`volume` 改回 0.8。
+单纯 `video.muted = true` 只能撑几秒。**用属性描述符锁死**（实测稳定）：
+
+```js
+(() => {
+  const v = document.querySelector('video');
+  if (v.__muteLocked) return { already: true };
+  const proto = HTMLMediaElement.prototype;
+  const mD = Object.getOwnPropertyDescriptor(proto, 'muted');
+  const vD = Object.getOwnPropertyDescriptor(proto, 'volume');
+  Object.defineProperty(v, 'muted',  { configurable: true, get(){ return true; }, set(_){ mD.set.call(this, true); } });
+  Object.defineProperty(v, 'volume', { configurable: true, get(){ return 0; },    set(_){ vD.set.call(this, 0); } });
+  mD.set.call(v, true); vD.set.call(v, 0);
+  v.__muteLocked = true;
+  return { locked: true, muted: v.muted, volume: v.volume };
+})()
+```
+
+注意：切节后 video 元素会重建，`__muteLocked` 标记随之丢失，**每节都要重新锁一次**。
+
+## 6b. 窗口前台（否则播放会停）
+
+实测：`document.hidden === true` 时 Chromium 会暂停 `<video>`，进度停止。
+表现为 `paused=true` 但 `networkState=1`、`readyState=4`（不是网络问题，是页面不可见）。
+
+处理：
+
+1. `browser_follow_tab {activate:true}` 把窗口拉到前台；
+2. 装一个每 2s 的保活循环：
+
+```js
+(() => {
+  if (window.__ytLoop) clearInterval(window.__ytLoop);
+  window.__ytLoop = setInterval(() => {
+    const vv = document.querySelector('video');
+    if (!vv) return;
+    if (!vv.__muteLocked) { vv.muted = true; vv.volume = 0; }
+    if (vv.paused && !vv.ended && !document.hidden) { try { vv.play(); } catch (e) {} }
+  }, 2000);
+  return { loop: true };
+})()
+```
+
+## 6c. 倍速：本课程实测被平台压回 1.00X
+
+- `video.playbackRate = 2` 会在几百毫秒内被平台重置回 1（连设 12 次仍被压回）。
+- 倍速菜单 `xt-speedlist` 的 `display: none`，hover / click 都打不开。
+- 仅极偶然（切节瞬间）能生效一次，随后又回到 1。
+- **结论**：按 1X 排时间预算；不要为倍速反复重试，浪费时间。
+- 若某门课允许倍速，正确入口是 `xt-speedlist li[data-speed="2"]`（不是 `xt_video_player_speed` 本身）。
+
 ## 7. 网络接口（**只读，不得调用**）
 
 | 接口 | 作用 | 允许 |

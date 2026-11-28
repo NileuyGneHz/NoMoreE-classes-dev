@@ -1,7 +1,7 @@
 {
-  "name": "dsh-webclass-zhs",
-  "version": "0.3.0",
-  "description": "WebClass 智慧树：站点 URL 门禁（C++ 行为树）+ 「去提升」答题闭环状态机 + 随插件分发的操控技能与浏览器桥",
+  "name": "dsh-timesaver",
+  "version": "0.4.0",
+  "description": "TimeSaver：站点 URL 门禁（C++ 行为树）+ 网课自动化技能运行时（智慧树答题 / 雨课堂视频与作业）+ 浏览器桥",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -23,8 +23,10 @@
   "keywords": [
     "dsh-plugin",
     "deepseek-harness",
+    "timesaver",
     "webclass",
     "zhihuishu",
+    "yuketang",
     "behavior-tree",
     "site-gate"
   ],

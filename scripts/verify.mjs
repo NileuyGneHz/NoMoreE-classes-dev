@@ -50,7 +50,7 @@ function runGate(args) {
 const pkg = readJson(join(PKG, 'package.json'))
 if (pkg !== undefined) {
   if (pkg.private === true) problems.push('package.json: private must be removed before publishing')
-  if (pkg.name !== 'dsh-webclass-zhs') problems.push(`package.json: unexpected name ${pkg.name}`)
+  if (pkg.name !== 'dsh-timesaver') problems.push(`package.json: unexpected name ${pkg.name}`)
   if (typeof pkg.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(pkg.version)) problems.push('package.json: version must be semver')
   if (pkg.engines?.dsh !== '^0.2.1-rc.5') problems.push('package.json: engines.dsh must pin ^0.2.1-rc.5')
   if (pkg.dsh?.manifestVersion !== 1) problems.push('package.json: dsh.manifestVersion must be 1')
@@ -63,7 +63,7 @@ if (pkg !== undefined) {
 // 2) cordis patch
 try {
   const patch = readFileSync(join(PKG, 'cordis.patch.yml'), 'utf8')
-  if (!patch.includes('dsh-webclass-zhs')) problems.push('cordis.patch.yml: missing dsh-webclass-zhs row')
+  if (!patch.includes('dsh-timesaver')) problems.push('cordis.patch.yml: missing dsh-timesaver row')
 } catch {
   problems.push('cordis.patch.yml: missing')
 }

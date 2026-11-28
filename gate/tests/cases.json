@@ -33,6 +33,30 @@
       "expect": { "decision": "allow", "site": "yuketang" }
     },
     {
+      "name": "yuketang-exercise-page-routes-to-answer",
+      "input": {
+        "url": "https://www.yuketang.cn/ai-workspace/lms-graph/33188341/exercise/89970224?is_chapter=1&node_id=17086591",
+        "skills": ["yuketang-video", "yuketang-answer"]
+      },
+      "expect": { "decision": "allow", "site": "yuketang-exercise", "skill": "yuketang-answer" }
+    },
+    {
+      "name": "yuketang-forum-page-routes-to-answer",
+      "input": {
+        "url": "https://www.yuketang.cn/ai-workspace/lms-graph/33188341/forum/89970207?is_chapter=1&node_id=17434935",
+        "skills": ["yuketang-video", "yuketang-answer"]
+      },
+      "expect": { "decision": "allow", "site": "yuketang-exercise", "skill": "yuketang-answer" }
+    },
+    {
+      "name": "yuketang-exercise-skill-missing-asks-user",
+      "input": {
+        "url": "https://www.yuketang.cn/ai-workspace/lms-graph/33188341/exercise/89970224",
+        "skills": ["yuketang-video"]
+      },
+      "expect": { "decision": "ask_user", "site": "yuketang-exercise" }
+    },
+    {
       "name": "yuketang-home-page-asks-user",
       "input": {
         "url": "https://www.yuketang.cn/",

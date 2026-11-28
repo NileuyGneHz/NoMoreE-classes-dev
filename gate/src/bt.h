@@ -16,6 +16,11 @@ struct Site {
     std::vector<std::string> tools;
     std::vector<std::string> hosts;
     std::vector<std::string> pathPrefixes;
+    // 路径包含匹配：用于 class id 等变长片段在中间的 URL
+    // （如 /ai-workspace/lms-graph/<classroom>/exercise/<id>，前缀匹配无法覆盖）。
+    std::vector<std::string> pathContains;
+    // 显式优先级：数值大者胜出；同优先级再比匹配到的前缀长度，最后按声明顺序。
+    int priority = 0;
 };
 
 struct Ctx {

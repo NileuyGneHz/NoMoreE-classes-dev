@@ -2,8 +2,41 @@
   "version": 1,
   "sites": [
     {
+      "id": "yuketang-exercise",
+      "skill": "yuketang-answer",
+      "priority": 20,
+      "match": {
+        "hosts": ["*.yuketang.cn"],
+        "pathContains": [
+          "/exercise/",
+          "/forum/",
+          "/iframe-exercise/"
+        ]
+      },
+      "tools": [
+        "site_gate",
+        "zhs_status",
+        "zhs_extension_path"
+      ]
+    },
+    {
+      "id": "yuketang",
+      "skill": "yuketang-video",
+      "priority": 10,
+      "match": {
+        "hosts": ["*.yuketang.cn"],
+        "pathPrefixes": ["/ai-workspace/", "/v2/web/", "/pro/"]
+      },
+      "tools": [
+        "site_gate",
+        "zhs_status",
+        "zhs_extension_path"
+      ]
+    },
+    {
       "id": "zhihuishu",
       "skill": "webclass-zhs-answer",
+      "priority": 10,
       "match": {
         "hosts": ["*.zhihuishu.com"],
         "pathPrefixes": [
@@ -20,19 +53,6 @@
         "zhs_precheck",
         "zhs_record_result",
         "zhs_outline_set",
-        "zhs_extension_path"
-      ]
-    },
-    {
-      "id": "yuketang",
-      "skill": "yuketang-video",
-      "match": {
-        "hosts": ["*.yuketang.cn"],
-        "pathPrefixes": ["/ai-workspace/", "/v2/web/", "/pro/"]
-      },
-      "tools": [
-        "site_gate",
-        "zhs_status",
         "zhs_extension_path"
       ]
     }

@@ -1,10 +1,10 @@
-# dsh-webclass-zhs bundle patch — inserts the host row into the profile roster.
-# Install with `dsh plugin --profile <name> add dsh-webclass-zhs`; the bundle patch
+# dsh-timesaver bundle patch — inserts the host row into the profile roster.
+# Install with `dsh plugin --profile <name> add dsh-timesaver`; the bundle patch
 # applies automatically. Do NOT insert this row twice in the profile patch —
 # duplicate ids crash the loader.
 - insert:
-    - id: dsh-webclass-zhs
-      name: 'dsh-webclass-zhs'
+    - id: dsh-timesaver
+      name: 'dsh-timesaver'
       config:
         bridge: auto
         gate:

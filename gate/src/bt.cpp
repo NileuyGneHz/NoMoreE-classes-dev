@@ -121,6 +121,24 @@ bool parseSites(const Json& root, std::vector<Site>& out, std::string& err) {
                 site.pathPrefixes.push_back(p.s);
             }
         }
+        const Json* contains = match->get("pathContains");
+        if (contains != nullptr && contains->type == Json::Arr) {
+            for (const Json& p : contains->items) {
+                if (p.type != Json::Str) {
+                    err = where + ": match.pathContains entries must be strings";
+                    return false;
+                }
+                site.pathContains.push_back(p.s);
+            }
+        }
+        const Json* priority = item.get("priority");
+        if (priority != nullptr) {
+            if (priority->type != Json::Num) {
+                err = where + ": priority must be a number";
+                return false;
+            }
+            site.priority = static_cast<int>(priority->n);
+        }
         const Json* tools = item.get("tools");
         if (tools != nullptr && tools->type == Json::Arr) {
             for (const Json& t : tools->items) {
@@ -214,7 +232,11 @@ bool eval(const Node& node, Ctx& ctx) {
             return false;
         case Node::Cond: {
             if (node.op == "url_known") {
+                // 多条目可能同时匹配同一 host（如雨课堂的视频页与作业页）。
+                // 排序规则：priority 大者胜 → 匹配到的 pathPrefix 更长者胜 → 声明靠前者胜。
                 const Site* hit = nullptr;
+                int bestPriority = 0;
+                size_t bestLen = 0;
                 for (const Site& site : ctx.sites) {
                     bool hostOk = false;
                     for (const std::string& pattern : site.hosts) {
@@ -224,16 +246,33 @@ bool eval(const Node& node, Ctx& ctx) {
                         }
                     }
                     if (!hostOk) continue;
-                    bool pathOk = site.pathPrefixes.empty();
+
+                    // 路径条件：pathPrefixes 或 pathContains 任一命中即可；
+                    // 两者都为空 = 该 host 下所有路径都算。
+                    const bool hasPathRule = !site.pathPrefixes.empty() || !site.pathContains.empty();
+                    bool pathOk = !hasPathRule;
+                    size_t matched = 0;
                     for (const std::string& prefix : site.pathPrefixes) {
                         if (ctx.path.compare(0, prefix.size(), prefix) == 0) {
                             pathOk = true;
-                            break;
+                            if (prefix.size() > matched) matched = prefix.size();
                         }
                     }
-                    if (pathOk) {
+                    for (const std::string& frag : site.pathContains) {
+                        if (ctx.path.find(frag) != std::string::npos) {
+                            pathOk = true;
+                            if (frag.size() > matched) matched = frag.size();
+                        }
+                    }
+                    if (!pathOk) continue;
+
+                    const bool better = hit == nullptr
+                        || site.priority > bestPriority
+                        || (site.priority == bestPriority && matched > bestLen);
+                    if (better) {
                         hit = &site;
-                        break;
+                        bestPriority = site.priority;
+                        bestLen = matched;
                     }
                 }
                 if (hit == nullptr) {
